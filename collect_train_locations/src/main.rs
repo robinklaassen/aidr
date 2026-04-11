@@ -99,6 +99,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut qdb_sender = Sender::from_conf(&config.qdb_client_conf)?;
     info!("Application is ready.");
 
+    if !config.enable_schedule {
+        collect_train_locations(&http_client, &mut qdb_sender)?;
+        return Ok(());
+    }
+
     let mut sched = JobScheduler::new();
     sched.add(Job::new(
         format!("0/{} * * * * *", INTERVAL_SECONDS).parse()?,
