@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    # "aid_api",
+    "shared",
     "collect_train_locations",
+    "collect_train_info",
 ]

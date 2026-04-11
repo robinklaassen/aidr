@@ -13,21 +13,14 @@ use geo_types::Point;
 use job_scheduler::{Job, JobScheduler};
 use questdb::ingress::{Sender, TimestampMicros};
 use reqwest::blocking::Client;
-use reqwest::header;
-use serde::Deserialize;
 
-use collect_train_locations::{Wgs84ToRdnew, configure_logger};
+use collect_train_locations::Wgs84ToRdnew;
+use shared::{AppConfig, configure_logger, create_ns_api_client};
 
 use crate::model::{TrainModel, TrainResponse};
 
 const URL_TRAIN_LOCATIONS: &str = "https://gateway.apiportal.ns.nl/virtual-train-api/api/vehicle";
 const INTERVAL_SECONDS: i32 = 10;
-
-#[derive(Deserialize)]
-struct AppConfig {
-    ns_api_key: String,
-    qdb_client_conf: String,
-}
 
 /// Get current train locations from NS by calling their API
 fn get_train_locations(http_client: &Client) -> Result<Vec<TrainModel>, reqwest::Error> {
@@ -102,19 +95,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let config: AppConfig = envy::from_env()?;
     configure_logger();
 
-    let mut headers = header::HeaderMap::new();
-    headers.insert(
-        "Ocp-Apim-Subscription-Key",
-        header::HeaderValue::from_str(&config.ns_api_key)?,
-    );
-    let http_client = Client::builder()
-        .default_headers(headers)
-        .connect_timeout(Duration::from_secs(1)) // establishing connection
-        .timeout(Duration::from_secs(5)) // total request time
-        .build()?;
-
+    let http_client = create_ns_api_client(&config.ns_api_key)?;
     let mut qdb_sender = Sender::from_conf(&config.qdb_client_conf)?;
-
     info!("Application is ready.");
 
     let mut sched = JobScheduler::new();

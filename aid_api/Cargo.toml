@@ -1,9 +1,0 @@
-[package]
-name = "aid_api"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-rocket = "0.5.1"
-polars = { version = "0.52.0", features = ["lazy", "timezones", "rows"] }
-sqlx = { version = "0.8", features = [ "runtime-tokio" ] }

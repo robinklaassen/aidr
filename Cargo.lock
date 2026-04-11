@@ -167,6 +167,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "collect_train_info"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "dotenv",
+ "envy",
+ "job_scheduler",
+ "log",
+ "questdb-rs",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "shared",
+ "simplelog",
+ "time",
+]
+
+[[package]]
 name = "collect_train_locations"
 version = "0.1.0"
 dependencies = [
@@ -180,6 +198,7 @@ dependencies = [
  "questdb-rs",
  "reqwest",
  "serde",
+ "shared",
  "simplelog",
  "time",
 ]
@@ -1448,6 +1467,17 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "shared"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "reqwest",
+ "serde",
+ "simplelog",
+ "time",
 ]
 
 [[package]]

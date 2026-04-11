@@ -2,27 +2,9 @@ use std::error::Error;
 
 use geo_types::Point;
 use proj::Proj;
-use simplelog::{ColorChoice, ConfigBuilder, LevelFilter, LevelPadding, TermLogger, TerminalMode};
-use time::macros::format_description;
 
 const ESPG_WGS84: &str = "EPSG:4326";
 const ESPG_RDNEW: &str = "EPSG:28992";
-
-/// Configure the default logger for this application
-// TODO this could be re-used for other crates
-// TODO make log level configurable via env?
-pub fn configure_logger() {
-    TermLogger::init(
-        LevelFilter::Info,
-        ConfigBuilder::new()
-            .set_time_format_custom(format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"))
-            .set_level_padding(LevelPadding::Right)
-            .build(),
-        TerminalMode::Stdout,
-        ColorChoice::Auto,
-    )
-    .unwrap();
-}
 
 pub struct Wgs84ToRdnew {}
 
