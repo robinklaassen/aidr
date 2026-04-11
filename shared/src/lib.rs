@@ -11,6 +11,7 @@ use time::macros::format_description;
 pub struct AppConfig {
     pub ns_api_key: String,
     pub qdb_client_conf: String,
+    pub enable_schedule: bool,
 }
 
 /// Configure the default logger for this application

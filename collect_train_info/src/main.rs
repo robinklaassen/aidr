@@ -1,10 +1,12 @@
 use chrono::prelude::*;
 use chrono::{DurationRound, TimeDelta};
+use job_scheduler::{Job, JobScheduler};
 use log::{debug, info};
 use questdb::ingress::{Sender, TimestampMicros};
 use reqwest::blocking::Client;
 use shared::{AppConfig, configure_logger, create_ns_api_client};
 use std::error::Error;
+use std::time::Duration;
 
 const URL_TRAIN_INFO: &str = "https://gateway.apiportal.ns.nl/virtual-train-api/api/v1/trein";
 const INTERVAL_MINUTES: i32 = 60;
@@ -88,8 +90,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut qdb_sender = Sender::from_conf(&config.qdb_client_conf)?;
     info!("Application is ready.");
 
-    collect_train_info(&http_client, &mut qdb_sender)?;
-    Ok(())
+    if !config.enable_schedule {
+        info!("Schedule is disabled. Collecting train info once and exiting.");
+        collect_train_info(&http_client, &mut qdb_sender)?;
+        return Ok(());
+    }
 
-    // TODO add scheduler, enable via env
+    info!("Schedule is enabled. Collecting train info every full hour.");
+    let mut sched = JobScheduler::new();
+    sched.add(Job::new("0 0 * * * *".parse()?, || {
+        if let Err(e) = collect_train_info(&http_client, &mut qdb_sender) {
+            eprintln!("Error collecting train info: {}", e);
+        }
+    }));
+
+    loop {
+        sched.tick();
+        std::thread::sleep(Duration::from_millis(500));
+    }
 }
